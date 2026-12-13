@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10131d">
+  <meta name="description" content="A private, encrypted 24-hour monthly planner.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="styles.css">
+  <title>Private Day — Mangal's Planner</title>
+</head>
+<body>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <main id="authScreen" class="auth-wrap">
+    <section class="auth-card glass">
+      <div class="brand-mark"><span class="brand-glyph">✳</span></div>
+      <p class="eyebrow">YOUR SPACE · YOUR TIME</p>
+      <h1 id="authTitle">A calmer kind of planning.</h1>
+      <p id="authSubtitle" class="muted">Set up your private planner. Your schedule is encrypted on this device.</p>
+      <form id="authForm" autocomplete="off">
+        <label id="nameLabel" class="field-label">Your name
+          <input id="ownerName" type="text" maxlength="32" value="Mangal" autocomplete="nickname" placeholder="Mangal">
+        </label>
+        <label class="field-label">Private PIN
+          <input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" minlength="4" maxlength="64" autocomplete="new-password" placeholder="Enter your PIN" required>
+        </label>
+        <label id="confirmLabel" class="field-label">Confirm PIN
+          <input id="pinConfirm" type="password" inputmode="numeric" pattern="[0-9]*" minlength="4" maxlength="64" autocomplete="new-password" placeholder="Enter it again">
+        </label>
+        <button class="btn btn-primary btn-full" type="submit" id="authSubmit">Create my private planner <span>↗</span></button>
+      </form>
+      <p class="tiny-note"><span class="lock-dot">●</span> Encrypted before saving · No account required · Stored in this browser</p>
+    </section>
+  </main>
+
+  <div id="appShell" class="app-shell hidden">
+    <aside class="sidebar glass">
+      <div class="brand-row"><div class="brand-mark small"><span class="brand-glyph">✳</span></div><div><div class="brand-name">PRIVATE DAY</div><div class="brand-tag">PERSONAL TIME STUDIO</div></div></div>
+      <div class="sidebar-user"><div class="avatar" id="avatarInitial">M</div><div><strong id="sidebarName">Mangal</strong><span>Only you, in your space</span></div><span class="online-dot"></span></div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <button class="nav-item active" data-view="month"><span>▦</span> Month overview</button>
+        <button class="nav-item" data-view="day"><span>◷</span> My day</button>
+        <button class="nav-item" data-view="insights"><span>◌</span> Insights</button>
+        <button class="nav-item" data-view="settings"><span>⚙</span> Privacy & settings</button>
+      </nav>
+      <div class="sidebar-bottom"><div class="privacy-chip"><span>◆</span><div><b>Private by design</b><small>Encrypted on this device</small></div></div><button id="lockBtn" class="text-btn">↗ Lock planner</button></div>
+    </aside>
+
+    <section class="main-area">
+      <header class="topbar"><div><div class="date-kicker" id="todayKicker">YOUR PERSONAL SPACE</div><h2 id="greeting">Make today count, Mangal.</h2></div><div class="top-actions"><button class="icon-btn" id="notifyBtn" title="Enable reminders" aria-label="Enable reminders">♧</button><button class="avatar top-avatar" id="topAvatar">M</button></div></header>
+      <div class="content-area">
+        <section id="monthView" class="view">
+          <div class="section-heading"><div><p class="eyebrow">PLAN WITH INTENTION</p><h1>Your month, in rhythm.</h1><p class="muted">A full 24 hours, shaped around what matters.</p></div><button class="btn btn-primary" id="addTaskMonth">＋ Add a slot</button></div>
+          <div class="month-layout">
+            <div class="calendar-card glass">
+              <div class="calendar-head"><button class="round-btn" id="prevMonth" aria-label="Previous month">‹</button><div><h2 id="monthLabel">December 2026</h2><span class="muted small-text">MONTHLY OVERVIEW</span></div><button class="round-btn" id="nextMonth" aria-label="Next month">›</button><button class="today-btn" id="goToday">Today</button></div>
+              <div class="calendar-grid weekday-row"><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span></div>
+              <div id="calendarGrid" class="calendar-grid days-grid"></div>
+              <div class="calendar-legend"><span><i class="legend-dot planned"></i> Planned</span><span><i class="legend-dot complete"></i> Completed</span><span><i class="legend-dot selected"></i> Selected day</span></div>
+            </div>
+            <aside class="month-side">
+              <div class="stat-card glass"><div class="stat-top"><span class="stat-icon">◷</span><span class="stat-label">THIS MONTH</span></div><div class="stat-value" id="monthHours">0h</div><div class="stat-caption">Hours thoughtfully planned</div><div class="mini-bars" id="miniBars"></div></div>
+              <div class="quote-card"><div class="quote-mark">“</div><p>Small moments, planned with purpose, become a meaningful life.</p><span>YOUR PRIVATE REMINDER</span></div>
+            </aside>
+          </div>
+          <div class="day-preview glass"><div class="preview-heading"><div><p class="eyebrow">SELECTED DATE</p><h2 id="selectedDateTitle">Today</h2></div><button class="text-btn" id="openSelectedDay">View full day ↗</button></div><div id="selectedPreview" class="preview-list"></div></div>
+        </section>
+
+        <section id="dayView" class="view hidden">
+          <div class="section-heading day-heading"><div><p class="eyebrow">THE NEXT 24 HOURS</p><h1 id="dayTitle">Your day, your pace.</h1><p class="muted" id="daySubtitle">A clear view of every hour.</p></div><div class="heading-actions"><input type="date" id="dayPicker" class="date-input"><button class="btn btn-primary" id="addTaskDay">＋ Add a slot</button></div></div>
+          <div class="day-summary-row"><div class="summary-pill glass"><span>◷</span><div><b id="dayPlannedHours">0h</b><small>Planned</small></div></div><div class="summary-pill glass"><span>✓</span><div><b id="dayDoneCount">0</b><small>Completed</small></div></div><div class="summary-pill glass"><span>◌</span><div><b id="dayFreeHours">24h</b><small>Free time</small></div></div></div>
+          <div class="timeline-card glass"><div class="timeline-head"><div><h2>24-hour timeline</h2><p class="muted small-text">From midnight to midnight · tap an activity to edit</p></div><span class="timezone-tag">IST · 24H</span></div><div id="timeline" class="timeline"></div></div>
+        </section>
+
+        <section id="insightsView" class="view hidden">
+          <div class="section-heading"><div><p class="eyebrow">A LITTLE PERSPECTIVE</p><h1>Your time, at a glance.</h1><p class="muted">Patterns that help you plan more mindfully.</p></div></div>
+          <div class="insight-grid"><div class="insight-card glass"><span class="stat-label">TOTAL PLANNED THIS MONTH</span><div class="insight-number" id="insightHours">0h</div><p class="muted">Time you've made room for.</p></div><div class="insight-card glass"><span class="stat-label">ACTIVITIES COMPLETED</span><div class="insight-number" id="insightDone">0</div><p class="muted">Each small step counts.</p></div><div class="insight-card glass"><span class="stat-label">REMINDERS ENABLED</span><div class="insight-number" id="insightReminders">0</div><p class="muted">Gentle nudges, on your terms.</p></div><div class="insight-card glass"><span class="stat-label">MOST USED CATEGORY</span><div class="insight-number category-number" id="insightCategory">—</div><p class="muted">Your month in a word.</p></div></div>
+          <div class="category-card glass"><div class="timeline-head"><div><h2>Where your time goes</h2><p class="muted small-text">Planned hours by category this month</p></div></div><div id="categoryBreakdown" class="category-breakdown"></div></div>
+        </section>
+
+        <section id="settingsView" class="view hidden">
+          <div class="section-heading"><div><p class="eyebrow">YOUR SPACE, YOUR RULES</p><h1>Privacy & settings.</h1><p class="muted">Manage your private planner and backups.</p></div></div>
+          <div class="settings-grid">
+            <div class="settings-card glass"><div class="settings-icon">◆</div><h2>On-device encryption</h2><p class="muted">Your schedule is encrypted with a key derived from your PIN before it is saved in this browser's local storage.</p><div class="settings-status"><i></i> Encryption active</div></div>
+            <div class="settings-card glass"><div class="settings-icon">♧</div><h2>Gentle reminders</h2><p class="muted">Enable browser notifications. Keep this planner open for best reminder reliability. Your notification text stays private.</p><button class="btn btn-secondary" id="settingsNotify">Enable notifications</button><div class="muted small-text" id="notifyStatus">Permission not requested</div></div>
+            <div class="settings-card glass"><div class="settings-icon">⇧</div><h2>Encrypted backup</h2><p class="muted">Export an encrypted backup or restore one on this browser. Keep your PIN safe; backups cannot be opened without it.</p><div class="button-stack"><button class="btn btn-secondary" id="exportBackup">Export encrypted backup</button><label class="btn btn-ghost file-label">Restore backup<input type="file" id="importBackup" accept="application/json,.json" hidden></label></div></div>
+            <div class="settings-card glass"><div class="settings-icon">◉</div><h2>Install on your phone</h2><p class="muted">Add this app to your home screen for an app-like experience. This option appears when the app is hosted over HTTPS.</p><button class="btn btn-secondary" id="installBtn" disabled>Install app</button><div class="muted small-text" id="installHint">Use your browser menu → Add to Home screen.</div></div>
+          </div>
+          <div class="danger-zone glass"><div><h2>Lock your planner</h2><p class="muted">Lock the app whenever you step away from your device.</p></div><button class="btn btn-danger" id="lockBtnSettings">Lock now</button></div>
+          <p class="privacy-footnote">Privacy note: this version stores encrypted data only in this browser on this device. It does not sync between devices or send plans to a server. A four-digit PIN such as 0112 is easy to guess; use a longer, unique PIN or passphrase for stronger protection.</p>
+        </section>
+      </div>
+      <footer class="app-footer"><span>PRIVATE DAY <i>✳</i></span><span>MAKE SPACE FOR WHAT MATTERS.</span></footer>
+    </section>
+  </div>
+
+  <nav class="mobile-nav glass" id="mobileNav" aria-label="Mobile navigation">
+    <button class="mobile-nav-item active" data-view="month"><span>▦</span><small>Month</small></button><button class="mobile-nav-item" data-view="day"><span>◷</span><small>My day</small></button><button class="mobile-nav-item" data-view="insights"><span>◌</span><small>Insights</small></button><button class="mobile-nav-item" data-view="settings"><span>⚙</span><small>Settings</small></button>
+  </nav>
+
+  <dialog id="taskDialog" class="task-dialog">
+    <form id="taskForm" method="dialog" class="task-form">
+      <div class="dialog-head"><div><p class="eyebrow">MAKE IT COUNT</p><h2 id="dialogTitle">Create a slot</h2></div><button type="button" class="round-btn close-dialog" aria-label="Close">×</button></div>
+      <input type="hidden" id="taskId">
+      <label class="field-label">What are you planning?<input id="taskTitle" type="text" maxlength="80" placeholder="e.g. Deep work, Gym, Reading" required></label>
+      <div class="form-two"><label class="field-label">Date<input id="taskDate" type="date" required></label><label class="field-label">Category<select id="taskCategory"><option>Personal</option><option>Study</option><option>Work</option><option>Health</option><option>Fitness</option><option>Break</option><option>Family</option><option>Other</option></select></label></div>
+      <div class="form-two"><label class="field-label">Starts at<input id="taskStart" type="time" value="09:00" required></label><label class="field-label">Ends at<input id="taskEnd" type="time" value="10:00" required></label></div>
+      <div class="form-two"><label class="field-label">Priority<select id="taskPriority"><option value="normal">Normal</option><option value="high">High</option><option value="low">Low</option></select></label><label class="field-label">Reminder<select id="taskReminder"><option value="on">ON · Notify me</option><option value="off">OFF · Stay quiet</option></select></label></div>
+      <label class="field-label">A note for yourself <textarea id="taskNote" rows="2" maxlength="300" placeholder="Anything you want to remember…"></textarea></label>
+      <div id="overlapWarning" class="warning hidden">This overlaps another activity. You can still save it.</div>
+      <div class="dialog-actions"><button type="button" id="deleteTask" class="btn btn-danger hidden">Delete</button><span class="spacer"></span><button type="button" class="btn btn-ghost close-dialog">Cancel</button><button type="submit" class="btn btn-primary" id="saveTask">Save slot ↗</button></div>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
